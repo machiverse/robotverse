@@ -7,6 +7,7 @@ import { pushEvent } from "@/lib/analytics";
 import { inr, type AiSolution } from "./aiSolution";
 import { engineSolution } from "./solutionEngine";
 import AutomationDesign from "./AutomationDesign";
+import AutomationLevelComparison from "./AutomationLevelComparison";
 import { Eyebrow, KitButton, Readouts } from "./StudioKit";
 
 const EXAMPLES = [
@@ -152,6 +153,7 @@ export default function QuickPlan({ onSignIn }: { onSignIn: () => void }) {
             </div>
           )}
           {ran && <AutomationDesign text={ran} onAsk={ask} className="mt-6 border-t border-border pt-5" />}
+          {ran && <div className="mt-6"><AutomationLevelComparison brief={ran} onAsk={ask} /></div>}
           <p className="mt-4 text-xs text-muted-foreground">A first plan from RobotVerse's built-in engine — an engineer checks it before any quote.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <KitButton onClick={onSignIn}>Sign in for the full plan and 3D line</KitButton>

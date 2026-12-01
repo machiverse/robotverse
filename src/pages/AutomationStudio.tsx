@@ -55,6 +55,7 @@ import { proposalHtml, proposalSummary } from "@/features/automation3d/studioPro
 import LeadDialog from "@/components/leads/LeadDialog";
 import QuickPlan from "@/features/automation3d/QuickPlan";
 import AutomationDesign from "@/features/automation3d/AutomationDesign";
+import AutomationLevelComparison from "@/features/automation3d/AutomationLevelComparison";
 import { planConveyorAutomation, proposeAutomation } from "@/features/automation3d/conveyorAutomation";
 import { BevelBox, ConsoleButton, ConsoleLink } from "@/components/console/ConsoleUI";
 import { Eyebrow, KitButton, Readouts } from "@/features/automation3d/StudioKit";
@@ -698,6 +699,7 @@ function AutomationStudioAI() {
                     />
                   )}
                   {description.trim().length >= 8 && <AutomationDesign text={description} onAsk={askInBrief} />}
+                  {description.trim().length >= 8 && <AutomationLevelComparison brief={description} onAsk={askInBrief} />}
                   {(sol?.stations.length ?? 0) > 0 && <EquipmentPicker key={description.trim()} stations={sol!.stations} briefKey={description.trim()} />}
 
                   {/* Each station today and with a robot. */}

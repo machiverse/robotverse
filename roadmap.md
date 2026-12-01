@@ -1,5 +1,13 @@
 # Phone and tablet fit
 
+# Full versus semi automation — staged delivery
+- [x] Add browser-only level knowledge with marked roles, holding rules, stations, interlocks, explicit dependencies and recipes; preserve existing planner outputs.
+- [x] Add guest/signed-in comparison after the existing design and the playbook rules section; keep measurements empty and new simulation buttons pending.
+- [x] Validate new module and existing regressions (product-evidence assertions via temporary bun:test copy because vitest is absent), preview guest comparison/question flow and playbook at 1280/390px with no errors/overflow, and document delivery limits; signed-in mounting not session-tested.
+- [ ] Next delivery: semi simulation pieces, measured metrics, recipe switching and multi-part-weld-semi starter — deferred under the requested staged delivery order, not yet implemented.
+- [ ] Following delivery: full handler/vision/process shared-zone simulation and multi-part-weld-full starter — depends on the new level simulation pieces, not yet implemented.
+- [ ] Verify both new starters complete cycles without clashes at desktop/phone widths — depends on the deferred simulations; no claim of cycle or safety validation in this delivery.
+
 # Yeemak project page
 - [x] Add the supplied standalone welding document at /projects/yeemak without modifying the Studio or backend.
 - [x] Verify live animation, pause/resume, restart, cameras and component/sequence panels at desktop and phone widths without page errors or horizontal page overflow.

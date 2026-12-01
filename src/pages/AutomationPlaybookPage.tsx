@@ -13,6 +13,7 @@ import EngineeringCalculators from "@/features/automation3d/EngineeringCalculato
 import { ATTACHMENT_RULES } from "@/features/automation3d/attachmentFit";
 import { kitGuide } from "@/features/automation3d/jobKit";
 import { APPLICATION_GUIDES } from "@/lib/seo/seoText";
+import { AUTOMATION_LEVEL_RULES } from "@/features/automation3d/automationLevels";
 
 const KINDS = Object.keys(PLAYBOOK) as ProcessKind[];
 
@@ -62,6 +63,14 @@ export default function AutomationPlaybookPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="automation-levels" className="mt-12 border-y border-border py-6">
+          <h2 id="automation-levels" className="text-lg font-semibold">Full or semi automation?</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Full uses automatic presentation and part placement where needed. Semi uses one process robot and separated operator loading. Start with the simplest workable cell, then add a handler and vision placement only when justified.</p>
+          <ul className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
+            {AUTOMATION_LEVEL_RULES.map((item) => <li key={item.value} className="text-xs leading-relaxed"><span className="mr-2 inline-block border border-border px-1 text-[10px] text-muted-foreground">rule</span>{item.value}</li>)}
+          </ul>
         </section>
 
         <section aria-labelledby="jobs" className="mt-12">
