@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import AutomationLevelStage from "./AutomationLevelStage";
+import AutomationJobLevelStage from "./AutomationJobLevelStage";
+import { supportsLevelStarter } from "./levelMeasurements";
+import { describedIn } from "./conveyorAutomation";
 import { LEVEL_STARTERS } from "./levelWeldRecipe";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -145,10 +148,19 @@ const withStations = (c: Cell): Cell =>
  * accessories, a job and safety fencing onto the cells, and the 3D line runs it live.
  */
 export default function CellBuilder() {
-  const [starter, setStarter] = useState(() => window.location.hash.match(/starter=([\w-]+)/)?.[1] ?? "");
-  useEffect(() => { const sync = () => setStarter(window.location.hash.match(/starter=([\w-]+)/)?.[1] ?? ""); window.addEventListener("hashchange", sync); return () => window.removeEventListener("hashchange", sync); }, []);
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => { const sync = () => setHash(window.location.hash); window.addEventListener("hashchange", sync); return () => window.removeEventListener("hashchange", sync); }, []);
+  const starter = hash.match(/starter=([\w-]+)/)?.[1] ?? "";
   const level = LEVEL_STARTERS.find(s => s.id === starter)?.level;
-  return level ? <AutomationLevelStage initialLevel={level} /> : <LegacyCellBuilder />;
+  if (level) return <AutomationLevelStage initialLevel={level} />;
+  // A description with a level (#describe=…&level=full|semi) opens the data-driven level scene.
+  const jobLevel = hash.match(/[#&]level=(full|semi)\b/)?.[1] as "full" | "semi" | undefined, described = jobLevel ? describedIn(hash) : null;
+  if (jobLevel && described) {
+    if (supportsLevelStarter(described)) return <AutomationLevelStage key={jobLevel} initialLevel={jobLevel} />;
+    const variant = (() => { try { return decodeURIComponent(hash.match(/[#&]variant=([^&]*)/)?.[1] ?? ""); } catch { return ""; } })();
+    return <AutomationJobLevelStage key={described} brief={described} initialLevel={jobLevel} initialVariant={variant} />;
+  }
+  return <LegacyCellBuilder />;
 }
 
 function LegacyCellBuilder() {

@@ -1,3 +1,4 @@
+import type { JobMeasurement } from "./levelJobCycle";
 import type { AutomationLevel } from "./automationLevels";
 import type { LevelMeasurement } from "./levelSimulation";
 import type { WeldVariant } from "./levelWeldRecipe";
@@ -16,3 +17,13 @@ export function saveLevelResult(measured:LevelMeasurement){
   try{localStorage.setItem(KEY,JSON.stringify({...readLevelResults(),[`${measured.level}-${measured.variant}`]:measured}));window.dispatchEvent(new Event(EVENT));}catch{/* Private browsing still keeps the current stage measurement visible. */}
 }
 export function watchLevelResults(callback:()=>void){window.addEventListener(EVENT,callback);window.addEventListener("storage",callback);return()=>{window.removeEventListener(EVENT,callback);window.removeEventListener("storage",callback);};}
+const JOB_KEY="rv-level-job-measurements-v1";
+function validJob(m:JobMeasurement){return m&&m.source==="simulated"&&m.basis==="description"&&typeof m.key==="string"&&["semi","full"].includes(m.level)&&Number.isFinite(m.cycleTime)&&m.cycleTime>0&&m.cycles>0&&Number.isFinite(m.operations)&&m.clashes>=0;}
+/** Results simulated from a user's description, keyed by brief hash, level and variant. */
+export function readJobLevelResults():Record<string,JobMeasurement>{
+  try{const parsed=JSON.parse(localStorage.getItem(JOB_KEY)??"{}");return Object.fromEntries(Object.entries(parsed).filter(([,m])=>validJob(m as JobMeasurement))) as Record<string,JobMeasurement>;}catch{return {};}
+}
+export function saveJobLevelResult(m:JobMeasurement){
+  if(!validJob(m))return;
+  try{const all={...readJobLevelResults(),[m.key]:m};const keys=Object.keys(all);if(keys.length>60)keys.slice(0,keys.length-60).forEach(k=>delete all[k]);localStorage.setItem(JOB_KEY,JSON.stringify(all));window.dispatchEvent(new Event(EVENT));}catch{/* The stage still shows the measurement. */}
+}
