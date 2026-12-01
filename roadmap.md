@@ -4,9 +4,10 @@
 - [x] Add browser-only level knowledge with marked roles, holding rules, stations, interlocks, explicit dependencies and recipes; preserve existing planner outputs.
 - [x] Add guest/signed-in comparison after the existing design and the playbook rules section; keep measurements empty and new simulation buttons pending.
 - [x] Validate new module and existing regressions (product-evidence assertions via temporary bun:test copy because vitest is absent), preview guest comparison/question flow and playbook at 1280/390px with no errors/overflow, and document delivery limits; signed-in mounting not session-tested.
-- [ ] Next delivery: semi simulation pieces, measured metrics, recipe switching and multi-part-weld-semi starter — deferred under the requested staged delivery order, not yet implemented.
-- [ ] Following delivery: full handler/vision/process shared-zone simulation and multi-part-weld-full starter — depends on the new level simulation pieces, not yet implemented.
-- [ ] Verify both new starters complete cycles without clashes at desktop/phone widths — depends on the deferred simulations; no claim of cycle or safety validation in this delivery.
+- [x] Current request, item 1: add semi turntable/positioners/operator/parallel welding and ready starter; commit separately.
+- [ ] Current request, item 2: add full handler/vision/process shared-zone simulation and ready starter; commit separately.
+- [ ] Current request, item 3: exact A/B recipes, stage switches, comparison links and measured-result feedback; commit separately.
+- [ ] Current request, item 4: run both levels/variants at desktop and phone widths, fix observed clashes and document measurements/limits.
 
 # Yeemak project page
 - [x] Add the supplied standalone welding document at /projects/yeemak without modifying the Studio or backend.

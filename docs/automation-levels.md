@@ -30,3 +30,5 @@ Preview checks at 1280 and 390 pixels verified the guest's real describe → qui
 The pre-existing product-evidence test imports an unavailable `vitest` package. Its three unchanged assertions were run successfully using a temporary copy that substitutes the already-installed `bun:test` runner; no dependency or project test file was changed.
 
 All other existing test scripts passed, including the guarded real-browser simulator performance regression: 227 draw calls for one cell, 615 for four, stable memory after 15 rebuilds each. These are existing simulator regressions, not validation of the deferred full/semi starters.
+## Item 1 checkpoint
+Semi starter now mounts in the existing simulator through an optional native-arm extension. Two stations, divider, positioners, four animated clamps each, individual loading beats, dependent swing nest, parallel loading/welding and 3-second indexing are implemented. Preview cold-load and complete A cycle: 59.60 simulated seconds, 45 spots, 241.7 mm capsule clearance, zero clashes. Both variants/phone verification and full cell follow in items 2–4. Geometry is schematic and fixture coordinates/timing remain assumptions.

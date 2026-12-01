@@ -110,6 +110,9 @@ export interface Interference {
 }
 
 export interface Simulation {
+  /** Additive level scenes use the same renderer and fixed-step lifecycle. */
+  levelState(): unknown;
+  stepLevel(seconds: number): void;
   /** Conveyor pick and place for the first robot's infeed; null for the standard belt. One rebuild. */
   setAutomation(cfg: SimAutomation | null): void;
   /** While paused: run on to the next event (a sensor, the PLC or a robot changes state), at most `max` seconds. */
@@ -215,4 +218,5 @@ export function createSimulation(opts: {
   onPerformance?: (mode: "smooth") => void;
   /** Layout edits, Move mode or robot paths changed. */
   onLayout?: (info: { edits: LayoutEdit[]; moveMode: boolean; showPaths: boolean }) => void;
+  extension?: (context: import("./levelScene").LevelSceneContext) => { step(dt: number): void; snapshot(): unknown; dispose(): void };
 }): Simulation;

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import AutomationLevelStage from "./AutomationLevelStage";
+import { LEVEL_STARTERS } from "./levelWeldRecipe";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -143,6 +145,13 @@ const withStations = (c: Cell): Cell =>
  * accessories, a job and safety fencing onto the cells, and the 3D line runs it live.
  */
 export default function CellBuilder() {
+  const [starter, setStarter] = useState(() => window.location.hash.match(/starter=([\w-]+)/)?.[1] ?? "");
+  useEffect(() => { const sync = () => setStarter(window.location.hash.match(/starter=([\w-]+)/)?.[1] ?? ""); window.addEventListener("hashchange", sync); return () => window.removeEventListener("hashchange", sync); }, []);
+  const level = LEVEL_STARTERS.find(s => s.id === starter)?.level;
+  return level ? <AutomationLevelStage initialLevel={level} /> : <LegacyCellBuilder />;
+}
+
+function LegacyCellBuilder() {
   const stageRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<Simulation | null>(null);
   const [sceneStatus, setSceneStatus] = useState<"building" | "ready" | "lost">("building");
@@ -1161,6 +1170,7 @@ export default function CellBuilder() {
                 <Bot className="h-5 w-5 text-primary" /> Or drag a robot here — or start from a ready cell
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2">
+                {LEVEL_STARTERS.map(st => <Button key={st.id} variant="outline" className="h-auto whitespace-normal p-2 text-left text-xs" onClick={() => { window.location.hash = `starter=${st.id}`; }}>{st.name}</Button>)}
                 {STARTERS.map((st) => (
                   <button
                     key={st.id}
@@ -1440,6 +1450,7 @@ export default function CellBuilder() {
               <div>
                 <p className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Ready cells</p>
                 <div className="grid grid-cols-2 gap-1">
+                  {LEVEL_STARTERS.map(st => <Button key={st.id} variant="outline" className="h-auto whitespace-normal p-2 text-left text-xs" onClick={() => { window.location.hash = `starter=${st.id}`; }}>{st.name}</Button>)}
                   {STARTERS.map((st) => (
                     <button
                       key={st.id}
