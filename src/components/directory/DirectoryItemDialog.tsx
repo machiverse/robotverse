@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DatasheetButton from "./DatasheetButton";
 import { directorySlug } from "@/lib/seo/seoText";
@@ -8,6 +9,7 @@ import ItemImage from "./ItemImage";
 import RobotComponents from "./RobotComponents";
 import { type CatalogItem, type CatalogKind, type Photo } from "./directoryTypes";
 import DirectoryLeadButton from "./DirectoryLeadButton";
+import Robot3DView from "./Robot3DView";
 
 interface Props {
   kind: CatalogKind;
@@ -30,6 +32,8 @@ const row = (label: string, value: string | number | undefined, unit = "") =>
 const KIND_TYPE = { robots: "robot", tools: "tool", axes: "axis" } as const;
 
 const DirectoryItemDialog = ({ kind, item, photo, onOpenChange }: Props) => {
+  const [show3d, setShow3d] = useState(false);
+  useEffect(() => setShow3d(false), [item?.id]);
   if (!item) return <Dialog open={false} onOpenChange={onOpenChange} />;
 
   return (
@@ -49,9 +53,28 @@ const DirectoryItemDialog = ({ kind, item, photo, onOpenChange }: Props) => {
 
         <div className="grid gap-6 md:grid-cols-2">
           <figure>
-            <div className="h-64 overflow-hidden rounded-lg border border-border">
-              <ItemImage key={item.id} kind={kind} item={item} photo={photo} large />
-            </div>
+            {kind === "robots" && (
+              <div className="mb-2 inline-flex rounded-md border border-border p-0.5 text-xs" role="group" aria-label="Picture or 3D view">
+                {([[false, "Photo"], [true, "3D view"]] as const).map(([on, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setShow3d(on)}
+                    aria-pressed={show3d === on}
+                    className={`rounded px-3 py-1 transition-colors ${show3d === on ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {kind === "robots" && show3d ? (
+              <Robot3DView key={item.id} item={item} className="h-[22rem]" />
+            ) : (
+              <div className="h-64 overflow-hidden rounded-lg border border-border">
+                <ItemImage key={item.id} kind={kind} item={item} photo={photo} large />
+              </div>
+            )}
           </figure>
 
           <dl>
