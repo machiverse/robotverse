@@ -38,3 +38,27 @@ Full starter adds handler-held orientation, bottom vacuum cantilever with articu
 
 ## Item 3 checkpoint
 Both reference starters are in the Cell Builder ready-cell UI. Full/Semi and A/B switches rebuild the recipe; restart preserves the selected recipe. Multi-part spot-weld comparisons open the matching starter and variant; other jobs stay disabled/pending rather than opening unrelated geometry. Completed measurements are retained browser-locally by level+variant, explicitly labelled reference-box simulated results. Browser verified describe → semi starter → 45-spot complete cycle → return to comparison with 59.60 s readback; CNC button remains disabled.
+
+## Data-driven level scenes for any job (stage 2)
+Every recognised description now opens a level scene (`#describe=…&level=full|semi[&variant=…]`), built by `levelJobSpec` → `JobLevelCycle` → `createJobLevelScene` on the shared arm factory. Families: spot weld, arc/MIG/TIG/laser seam, screw/insert assembly, dispensing, machine tending, press tending, palletizing, depalletizing, case packing, pick and place, vision inspection with reject, deburr/grind/polish, painting. Labelling, filling, transport and cutting map to the nearest family and the card/stage say which one is used. Vague briefs show questions and build only after an answer.
+- FULL: handler (presented families), vision cobot (when child parts exist) and process robot; shared-zone token and capsule clearance when >1 robot. Tending/palletizing/packing/inspection use automatic infeed/outfeed with no operator.
+- SEMI: one robot plus an operator behind a light curtain. Turntable when the item is up to about 1.2 m and 50 kg (rule), shuttle when larger, fixed load station with station-ready handshake for tending, palletizing, packing and pick-and-place.
+- Schematic/assumed: workpiece is a sized block (your dimensions/weight when given), beat timings and machine cycle times are rule values, fixtures/grippers are conceptual, clearance uses capsules for arms, tools, operator, divider, machine pillars, feeder, cleaner, camera post and fence posts. Tool-to-workpiece contact is intentional.
+- Uploaded photo/video analysis passes its description, item and stations into the comparison card; the Cell Builder confirmation dialog offers Line / Full / Semi before “Build and simulate”. Design-changing assumptions must be ticked before a scene builds.
+
+### Measured in the preview (1280 px and 390 px gave the same results)
+| Brief | Level | Cycle | Operations | Tightest | Clashes |
+|---|---|---|---|---|---|
+| CNC tending of 5 kg shafts | Full / Semi | 28.5 s / 35.0 s | 1 / 1 machine cycle | 99.5–102.1 mm (gripper ↔ machine header) | 0 / 0 |
+| Carton palletizing 10/min | Full / Semi | 34.6 s / 46.9 s per 12-carton pallet | 12 / 12 | 763.5 mm (fence) / 632.8 mm (operator) | 0 / 0 |
+| MIG bracket, 4 child parts | Full / Semi | 42.8 s / 23.2 s | 5 / 5 seams | 63.6 mm (handler ↔ torch) / 111.4 mm | 0 / 0 |
+| Screw assembly, 6 screws | Full / Semi | 28.5 s / 22.8 s | 6 / 6 | 155.1–168.5 mm (feeder) / 87.5 mm (divider) | 0 / 0 |
+| Glue dispensing on a cover | Full / Semi | 11.8 s / 10.0 s | 1 / 1 bead | 722.9 mm (fence) / 83.2–86.7 mm (divider) | 0 / 0 |
+| Vision inspection and reject | Full / Semi | 4.7 s / 7.7 s | 1 / 1 | 239.7–239.9 mm (camera post) | 0 / 0 |
+| Reference box variant B | Full / Semi | 167.5 s / 56.6 s | 42 / 42 spots | 42.2 mm / 961.2 mm | 0 / 0 |
+The first MIG full run clashed (−34 mm, handler gripper ↔ torch); fixed by keeping weld points and placed parts clear of the gripped face. The first screw full run touched the feeder model (−5 mm); the feeder obstacle now stops below the pick outlet.
+
+### Remaining
+- 10/min is shown as the target but the 12-carton cycle is not compared with it automatically.
+- Item shapes are blocks, not the workpieces.js meshes; real CAD, joint limits, reach and gripper feasibility are not validated.
+- Press tending reuses the machine-tending enclosure; no ram animation.

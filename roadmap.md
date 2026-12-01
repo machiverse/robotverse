@@ -83,3 +83,10 @@
 - [x] Add stats, adaptive resolution, offscreen/paused rendering, recovery states, and label controls.
 - [x] Add contact decals, restrained materials and gliding camera views.
 - [x] Run memory/draw-call/lifecycle regressions and final phone/tablet checks: standard one/four benchmarks are 217/591 draw calls with stable geometry/texture counts after 15 rebuilds; size change rebuilds once, context recovery works, and a populated Builder renders.
+
+# Level scenes for any job
+- [x] Data-driven level scene spec, cycle and 3D scene for 13 job families with tests.
+- [x] Comparison card, uploaded analysis and Cell Builder Full/Semi choice open level scenes; results flow back.
+- [x] Vague briefs ask questions instead of opening an unrelated cell.
+- [x] Preview cycles of seven briefs at both levels and widths, zero clashes after two fixes; reference variant B measured.
+- [ ] Compare stated rates (e.g. 10/min) against measured cycle; use detailed item meshes; press ram animation.

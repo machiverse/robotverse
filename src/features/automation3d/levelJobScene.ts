@@ -62,6 +62,11 @@ export function createJobLevelScene(ctx: LevelSceneContext, cycle: JobLevelCycle
     if (fam === "pick-place" || fam === "inspection") { pts.infeed.z = .35; pts.outfeed = new THREE.Vector3(-1.0, TABLE + sy / 2, .35); conveyor([-.85, 0, .35], [-2.0, 0, .35], Math.max(.42, sz + .1)); }
     if (fam === "inspection") { pts.camera = new THREE.Vector3(0, 1.3, -.8); box(staticGroup, [.08, 1.9, .08], [.35, .95, -.95], M.dark); box(staticGroup, [.45, .06, .06], [.15, 1.88, -.95], M.dark); box(staticGroup, [.12, .14, .12], [0, 1.78, -.85], M.machine); box(staticGroup, [.08, .02, .08], [0, 1.7, -.85], M.smoked); pts.reject = new THREE.Vector3(-.75, .62, -.55); box(staticGroup, [.4, .55, .4], [-.75, .275, -.55], M.amber); }
   }
+  // Fixed hardware the arm must clear: fence posts in operator-free cells, plus feeders, cleaners and camera posts.
+  if (!scene.operator) for (const [x, z] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 1.9], [2.1, 1.9], [0, -2.1]]) { box(staticGroup, [.06, 1.8, .06], [x, .9, z], M.accent); obstacles.push({ owner: "Fence", name: "post", a: [x, 0, z], b: [x, 1.8, z], r: .04 }); }
+  if (pts.feeder) obstacles.push({ owner: "Screw feeder", name: "body", a: [.65, 0, -.75], b: [.65, TABLE - .2, -.75], r: .12 });
+  if (proc.tool === "spot-gun" || proc.tool === "torch") obstacles.push({ owner: proc.tool === "torch" ? "Torch cleaner" : "Tip dresser", name: "body", a: [-.7, 0, -1.05], b: [-.7, .95, -1.05], r: .13 });
+  if (fam === "inspection") obstacles.push({ owner: "Camera stand", name: "post", a: [.35, 0, -.95], b: [.35, 1.9, -.95], r: .05 });
   // Operator, light curtain and station hardware for the semi level.
   const unitPos: THREE.Vector3[] = [];
   let disc: THREE.Group | null = null, shuttle: THREE.Group | null = null;
@@ -92,8 +97,11 @@ export function createJobLevelScene(ctx: LevelSceneContext, cycle: JobLevelCycle
   if (processFam && scene.level === "semi" && !disc) for (const p of unitPos) box(staticGroup, [Math.max(.5, sx + .15), TABLE - .1, Math.max(.4, sz + .15)], [p.x, (TABLE - .1) / 2, p.z], M.frame);
   if (processFam && scene.level === "full" && handler) box(staticGroup, [.5, TABLE - .3, .5], [0, (TABLE - .3) / 2, 0], M.frame);
   // ---- workpiece units: main item, child parts on the top face, process marks
-  const opPoint = (i: number, n: number) => { const t = n <= 1 ? .5 : i / (n - 1); return new THREE.Vector3((t - .5) * sx * .7, sy / 2, ((i % 2) - .5) * sz * .35); };
-  const partPoint = (i: number, n: number) => { const t = n <= 1 ? .5 : i / (n - 1); return new THREE.Vector3((t - .5) * sx * .75, sy / 2 + .012, (i % 2 ? .3 : -.3) * sz); };
+  // With a handler gripping the -x face, operations and placed parts stay clear of its gripper.
+  const held = Boolean(handler) && scene.level === "full";
+  const xSpan = (t: number, f: number) => held ? THREE.MathUtils.lerp(Math.min(-sx / 2 + .15, sx * .3), sx / 2 * f, t) : (t - .5) * sx * f;
+  const opPoint = (i: number, n: number) => { const t = n <= 1 ? .5 : i / (n - 1); return new THREE.Vector3(xSpan(t, .7), sy / 2, ((i % 2) - .5) * sz * .35); };
+  const partPoint = (i: number, n: number) => { const t = n <= 1 ? .5 : i / (n - 1); return new THREE.Vector3(xSpan(t, .75), sy / 2 + .012, (i % 2 ? .3 : -.3) * sz); };
   const makeUnit = (parent: THREE.Object3D) => {
     const g = dyn(parent); box(g, [sx, sy, sz], [0, 0, 0], fam === "painting" ? M.frame : M.steel);
     const parts = Array.from({ length: spec.parts.value }, (_, i) => box(g, [Math.min(.08, sx / 4), .024, Math.min(.05, sz / 4)], partPoint(i, spec.parts.value).toArray(), M.amber));
@@ -230,7 +238,7 @@ export function createJobLevelScene(ctx: LevelSceneContext, cycle: JobLevelCycle
       } else if (processFam && t === "work") {
         const wp = units[procUnitIndex]?.g.getWorldPosition(new THREE.Vector3()) ?? W.clone();
         const op = beat.op ?? 0, p = opPoint(op, opN);
-        n = new THREE.Vector3(0, .8, -.6).normalize();
+        n = new THREE.Vector3(held ? .35 : 0, .8, -.6).normalize();
         target = wp.clone().add(p);
         if (beat.action === "Approach") target.addScaledVector(n, .08 * (1 - k));
         if (beat.action === "Retract") target.addScaledVector(n, .08 * k);
