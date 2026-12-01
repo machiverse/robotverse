@@ -205,6 +205,7 @@ export function createLevelScene(ctx:LevelSceneContext, cycle:LevelCycle) {
       inverted[3].visible=beat.action==="Pick inverted body with bottom vacuum"&&k<.8;
       cycle.observe([...welder.capsules(),...handler.capsules(),...cobot.capsules(),{owner:"Handler",name:"vacuum riser",a:beamEnd.toArray() as V3,b:footPoint.toArray() as V3,r:.014},{owner:"Handler",name:"bottom vacuum foot",a:vacuumFoot.localToWorld(new THREE.Vector3(-.09,-.025,0)).toArray() as V3,b:vacuumFoot.localToWorld(new THREE.Vector3(.09,-.025,0)).toArray() as V3,r:.04}]);
     }
+    group.traverse(o=>{if(o instanceof THREE.Group&&o!==group&&o!==staticGroup&&!o.userData.dynamic)ctx.bakeStatic(o);});
     ctx.bakeStatic(fullStatic);ctx.bakeStatic(staticGroup);
     function step(dt:number){let t=dt;while(t>1e-8){const d=Math.min(t,1/60);cycle.step(d);renderFull();t-=d;}}
     renderFull();
@@ -219,6 +220,7 @@ export function createLevelScene(ctx:LevelSceneContext, cycle:LevelCycle) {
     const weld=fixtures[cycle.station],loading=fixtures[1-cycle.station];
     // Counter-rotate local station frames after indexing so the gun always approaches from outside.
     weld.station.rotation.y=-cycle.station*Math.PI;loading.station.rotation.y=-cycle.station*Math.PI;
+    weld.station.position.z=cycle.station===0?-.85:.85;loading.station.position.z=cycle.station===0?.85:-.85;
     loading.tilt.rotation.x=-20*Math.PI/180;weld.tilt.rotation.x=0;
     const rk=`${cycle.cycles}:${cycle.stepIndex}`;
     if(beat.action.startsWith("Rotate")&&yawKey!==rk){previousYaw=yaw;yawKey=rk;}
@@ -258,6 +260,7 @@ export function createLevelScene(ctx:LevelSceneContext, cycle:LevelCycle) {
     for(let x=-1;x<=1;x+=.25)caps.push({owner:"Divider",name:"wall",a:[x,.38,0],b:[x,2.05,0],r:.07});
     cycle.observe(caps);
   }
+  fixtures.forEach(f=>{ctx.bakeStatic(f.b);ctx.bakeStatic(f.rotary);f.children.forEach(c=>ctx.bakeStatic(c));f.clamps.forEach(c=>ctx.bakeStatic(c));});
   ctx.bakeStatic(staticGroup);
   function step(dt:number){let t=dt;while(t>1e-8){const d=Math.min(t,1/60);cycle.step(d);render();t-=d;}}
   render();
