@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { readLevelResults, supportsLevelStarter, watchLevelResults } from "./levelMeasurements";
+import type { WeldVariant } from "./levelWeldRecipe";
 import { Box } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { designAutomationLevels, type LevelFact } from "./automationLevels";
@@ -8,13 +11,18 @@ function Fact({ item }: { item: LevelFact<string | number | null> }) {
   return <span className="break-words">{item.value ?? "Not specified"} <span className="ml-1 inline-block border border-border px-1 text-[10px] text-muted-foreground">{sourceLabel[item.how]}</span></span>;
 }
 
-/** Measurements intentionally stay empty until the level-specific simulator is implemented. */
+/** Only completed reference-cell simulations populate measurements; other jobs stay pending. */
 export default function AutomationLevelComparison({ brief, onAsk }: { brief: string; onAsk?: (question: string) => void }) {
+  const navigate=useNavigate();
+  const [results,setResults]=useState(readLevelResults),[variant,setVariant]=useState<WeldVariant>("A");
+  const supported=supportsLevelStarter(brief);
+  useEffect(()=>watchLevelResults(()=>setResults(readLevelResults())),[]);
   const plan = useMemo(() => designAutomationLevels(brief), [brief]);
   return (
     <section aria-label="Automation level: Full vs Semi" className="min-w-0 border-t border-border pt-5">
       <h2 className="text-base font-semibold">Automation level: Full vs Semi</h2>
       <p className="mt-1 text-xs text-muted-foreground"><Fact item={plan.process} /></p>
+      {supported&&<div className="mt-3 flex flex-wrap items-center gap-2 text-xs"><span className="text-muted-foreground">Reference box simulation results:</span>{(["A","B"] as const).map(v=><Button key={v} size="sm" variant={variant===v?"default":"outline"} aria-pressed={variant===v} onClick={()=>setVariant(v)}>Variant {v}</Button>)}</div>}
       <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
         {[plan.full, plan.semi].map((design) => (
           <article key={design.level} className="min-w-0 rounded-lg border border-border bg-card p-4">
@@ -27,7 +35,7 @@ export default function AutomationLevelComparison({ brief, onAsk }: { brief: str
               <div><dt className="text-muted-foreground">Main risk</dt><dd><Fact item={design.mainRisk} /></dd></div>
             </dl>
             <dl className="mt-3 grid grid-cols-2 gap-2 border-y border-border py-3 text-xs">
-              {["Measured cycle", "Parts/hour", "Operations done", "Robot busy", "Tightest clearance", "Clashes"].map((label) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd>Not measured</dd></div>)}
+              {(() => {const m=supported?results[`${design.level}-${variant}`]:undefined;return [["Measured cycle",m?`${m.cycleTime.toFixed(2)} s`:"Not measured"],["Parts/hour",m?m.partsPerHour.toFixed(1):"Not measured"],["Operations done",m?`${m.spots} spots`:"Not measured"],["Robot busy",m?Object.entries(m.busy).map(([r,p])=>`${r} ${p.toFixed(1)}%`).join(" · "):"Not measured"],["Tightest clearance",m?.tightest!=null?`${(m.tightest*1000).toFixed(1)} mm`:"Not measured"],["Clashes",m?`${m.clashes}`:"Not measured"]].map(([label,value])=><div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="break-words">{value}</dd></div>);})()}
             </dl>
             <ul className="mt-3 space-y-2 text-xs">
               {design.robots.map((robot) => <li key={robot.role}><b className="capitalize">{robot.role}</b>: <Fact item={robot.job} /><br /><span className="text-muted-foreground">Tool: </span><Fact item={robot.tool} /></li>)}
@@ -46,10 +54,10 @@ export default function AutomationLevelComparison({ brief, onAsk }: { brief: str
               <h4 className="mt-3 font-medium">Assumptions</h4>
               <ul className="mt-2 space-y-2">{design.assumptions.map((item) => <li key={item.value}><Fact item={item} /></li>)}</ul>
             </details>
-            <Button variant="outline" disabled className="mt-4 h-auto min-w-fit whitespace-normal text-left text-xs">
+            <Button variant="outline" disabled={!supported} onClick={()=>navigate(`/automation-studio/build#starter=multi-part-weld-${design.level}&variant=${variant}`)} className="mt-4 h-auto min-w-fit whitespace-normal text-left text-xs">
               <Box className="mr-2 h-4 w-4 shrink-0" />Simulate {design.level === "full" ? "full" : "semi"} automation in 3D
             </Button>
-            <p className="mt-2 text-xs text-muted-foreground">Level-specific simulation pending; existing Studio 3D remains available.</p>
+            <p className="mt-2 text-xs text-muted-foreground">{supported?"Opens the 660 × 458 × 165 mm reference box, not a reconstruction of your job. Results are local simulated cycles, not factory measurements.":"Level-specific simulation pending for this job; existing Studio 3D remains available."}</p>
           </article>
         ))}
       </div>

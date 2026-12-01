@@ -6,7 +6,7 @@
 - [x] Validate new module and existing regressions (product-evidence assertions via temporary bun:test copy because vitest is absent), preview guest comparison/question flow and playbook at 1280/390px with no errors/overflow, and document delivery limits; signed-in mounting not session-tested.
 - [x] Current request, item 1: add semi turntable/positioners/operator/parallel welding and ready starter; commit separately.
 - [x] Current request, item 2: add full handler/vision/process shared-zone simulation and ready starter; commit separately.
-- [ ] Current request, item 3: exact A/B recipes, stage switches, comparison links and measured-result feedback; commit separately.
+- [x] Current request, item 3: exact A/B recipes, stage switches, comparison links and measured-result feedback; commit separately.
 - [ ] Current request, item 4: run both levels/variants at desktop and phone widths, fix observed clashes and document measurements/limits.
 
 # Yeemak project page

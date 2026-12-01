@@ -12,3 +12,4 @@
 
 - Level-specific weld starters use an optional native-simulator extension with the existing baked arm factory; pure recipe/clock rules remain outside Three.js so legacy plans and starters stay unchanged.
 - In development, `[data-level-stage].__levelSimulation` exposes snapshot(), sim(seconds) and pause(); fixed stepping runs the same poses and clearance observations as live frames, and `[data-scene-ready]` signals the first rendered frame.
+- Completed level results are browser-local, keyed by level and reference recipe variant; comparison must label them as reference-cell simulation results, never as measurements of arbitrary briefs.

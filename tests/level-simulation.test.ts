@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { supportsLevelStarter } from "../src/features/automation3d/levelMeasurements";
 import { WELD_BOX, weldRecipe, semiWeldOrder } from "../src/features/automation3d/levelWeldRecipe";
 import { LevelCycle, capsuleClearance, segmentDistance, operatorBeats } from "../src/features/automation3d/levelSimulation";
 assert.deepEqual(WELD_BOX.size,[.660,.165,.458]);assert.equal(WELD_BOX.openTop,true);
@@ -17,3 +18,8 @@ assert.equal(segmentDistance([0,0,0],[0,0,0],[0,1,0],[0,1,0]),1);
 const overlap=[{owner:"A",name:"arm",a:[0,0,0],b:[1,0,0],r:.1},{owner:"B",name:"arm",a:[.5,-1,0],b:[.5,1,0],r:.1}] as Parameters<typeof capsuleClearance>[0];assert.equal(capsuleClearance(overlap).gap,-.2);
 const sim=new LevelCycle("semi","A");sim.observe(overlap);sim.observe(overlap);assert.equal(sim.clashes,1);assert.equal(sim.tightest,-.2);sim.observe([]);sim.observe(overlap);assert.equal(sim.clashes,2);
 console.log("Level recipe, parallel loading, dependency and clearance tests passed");
+
+assert.equal(supportsLevelStarter("Spot welding a sheet-metal box with 20 child parts"),true);
+assert.equal(supportsLevelStarter("CNC machine tending"),false);
+assert.equal(supportsLevelStarter("MIG welding a sheet-metal box"),false);
+assert.equal(supportsLevelStarter("Spot welding a single seam"),false);

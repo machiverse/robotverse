@@ -35,3 +35,6 @@ Semi starter now mounts in the existing simulator through an optional native-arm
 
 ## Item 2 checkpoint
 Full starter adds handler-held orientation, bottom vacuum cantilever with articulated foot, kit pockets grouped by part type, wrist camera, separate locate/pick/place/release beats, outside spot welding and shared-zone ownership. First complete A preview cycle: 183.50 simulated seconds, 45 spots, 40.9 mm arm/tool capsule clearance, zero clashes. Initial collisions were measured, then corrected by moving the handler support below the box and changing C-frame orientation; no pair was removed from the check. Exact tooling/reach/joint constraints are still conceptual, not a commissioned system.
+
+## Item 3 checkpoint
+Both reference starters are in the Cell Builder ready-cell UI. Full/Semi and A/B switches rebuild the recipe; restart preserves the selected recipe. Multi-part spot-weld comparisons open the matching starter and variant; other jobs stay disabled/pending rather than opening unrelated geometry. Completed measurements are retained browser-locally by level+variant, explicitly labelled reference-box simulated results. Browser verified describe → semi starter → 45-spot complete cycle → return to comparison with 59.60 s readback; CNC button remains disabled.
