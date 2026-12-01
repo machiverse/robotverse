@@ -106,7 +106,7 @@ export function createJobLevelScene(ctx: LevelSceneContext, cycle: JobLevelCycle
   if (processFam) { const n = scene.level === "semi" ? unitPos.length : 1; for (let i = 0; i < n; i++) units.push(makeUnit(unitParent)); }
   // Kit tray / input / output items for handling families
   const item = dyn(); box(item, [sx, sy, sz], [0, 0, 0], fam === "palletizing" || fam === "depalletizing" || fam === "case-packing" ? M.amber : M.steel); item.visible = false;
-  const waiting = dyn(); box(waiting, [sx, sy, sz], [0, 0, 0], item.children[0] && (item.children[0] as THREE.Mesh).material as THREE.Material);
+  const waiting = dyn(); box(waiting, [sx, sy, sz], [0, 0, 0], (item.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial);
   const partCarry = dyn(); box(partCarry, [.07, .024, .045], [0, 0, 0], M.amber); partCarry.visible = false;
   // Pallet / case slots
   const slotPts: THREE.Vector3[] = []; const slotMeshes: THREE.Mesh[] = [];

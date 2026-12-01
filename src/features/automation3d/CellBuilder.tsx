@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AutomationLevelStage from "./AutomationLevelStage";
 import AutomationJobLevelStage from "./AutomationJobLevelStage";
 import { supportsLevelStarter } from "./levelMeasurements";
-import { describedIn } from "./conveyorAutomation";
 import { LEVEL_STARTERS } from "./levelWeldRecipe";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
