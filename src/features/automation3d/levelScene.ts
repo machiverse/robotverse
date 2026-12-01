@@ -87,7 +87,7 @@ export function createLevelScene(ctx:LevelSceneContext, cycle:LevelCycle) {
   for(const x of [-.85,.85]){box(staticGroup,[.05,1.9,.05],[x,.95,1.25],M.dark);box(staticGroup,[.018,1.6,.018],[x,.98,1.22],M.accent);}
   box(staticGroup,[.28,.9,.22],[.7,.45,1.65],M.machine);
   for(const x of [.62,.78])cylinder(staticGroup,.025,.016,[x,.91,1.65],M.accent);
-  const arm=(base:V3,scale:number,name:string)=>{
+  const arm=(base:V3,scale:number,name:string,kind:"weld"|"handler"|"cobot"="weld")=>{
     const dims={h1:.45*scale,a1:.15*scale,L2:.7*scale,L3:.75*scale,d6:.09*scale};
     const a=ctx.buildArm(scale,dims,M.body,M.frame,M.dark);a.root.position.copy(v(base));group.add(a.root);
     const gun=new THREE.Group();a.j6.add(gun);gun.userData.dynamic=true;
@@ -97,33 +97,121 @@ export function createLevelScene(ctx:LevelSceneContext, cycle:LevelCycle) {
     const electrode=cylinder(gun,.012,.09,[0,0,.36],M.steel);electrode.rotation.x=Math.PI/2;
     const moving=box(gun,[.024,.04,.08],[0,.025,.36],M.amber);
     const cable=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.05,0),new THREE.Vector3(.12,.05,.1),new THREE.Vector3(.08,.25,.2)]);const geo=new THREE.TubeGeometry(cable,12,.012,6,false);geometries.add(geo);gun.add(new THREE.Mesh(geo,M.dark));
+    const weldToolChildren=[...gun.children];
+    if(kind!=="weld") {
+      weldToolChildren.forEach(c=>c.visible=false);
+      box(gun,kind==="handler"?[.28,.035,.05]:[.06,.05,.1],[0,0,kind==="handler"?.6:.26],M.frame);
+      if(kind==="handler")box(gun,[.055,.055,.6],[0,0,.3],M.frame);
+      for(const x of kind==="handler"?[-.11,.11]:[0])for(const y of kind==="handler"?[-.08,.08]:[0]) {
+        const cup=cylinder(gun,kind==="handler"?.035:.012,.04,[x,y,kind==="handler"?.68:.34],M.dark);cup.rotation.x=Math.PI/2;
+      }
+      if(kind==="cobot"){box(gun,[.065,.06,.065],[.07,.06,.16],M.machine);box(gun,[.03,.03,.006],[.07,.06,.2],M.smoked);}
+    }
     let lastTarget=v([base[0],1.25,base[2]+.55]),start=lastTarget.clone(),key="";
     const pose=(target:THREE.Vector3,n:THREE.Vector3,k:number,newKey:string)=>{
       if(key!==newKey){start.copy(lastTarget);key=newKey;}
       lastTarget.lerpVectors(start,target,smooth(k));
-      const flange=lastTarget.clone().addScaledVector(n,.36);
+      const flange=lastTarget.clone().addScaledVector(n,kind==="handler"?.7:.36);
       const radial=flange.clone().sub(v(base));radial.y=0;radial.normalize();
       const wrist=flange.clone().addScaledVector(radial,-dims.d6);
       const dx=wrist.x-base[0],dz=wrist.z-base[2],r=Math.hypot(dx,dz)-dims.a1,y=wrist.y-base[1]-dims.h1,D=Math.hypot(r,y);
-      const alpha=Math.atan2(y,r)+Math.acos(THREE.MathUtils.clamp((dims.L2*dims.L2+D*D-dims.L3*dims.L3)/(2*dims.L2*Math.max(D,1e-6)),-1,1));
+      const alpha=Math.atan2(y,r)+(kind==="handler"?-1:1)*Math.acos(THREE.MathUtils.clamp((dims.L2*dims.L2+D*D-dims.L3*dims.L3)/(2*dims.L2*Math.max(D,1e-6)),-1,1));
       const beta=Math.atan2(y-dims.L2*Math.sin(alpha),r-dims.L2*Math.cos(alpha));
       const q=[Math.atan2(-dz,dx),alpha-Math.PI/2,beta-(alpha-Math.PI/2),0,-beta,0];
       a.joints[0].rotation.y=q[0];a.joints[1].rotation.z=q[1];a.joints[2].rotation.z=q[2];a.joints[3].rotation.x=q[3];a.joints[4].rotation.z=q[4];
       a.root.updateWorldMatrix(true,true);
       gun.quaternion.copy(a.j6.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n.clone().negate()));
+      if(cycle.level==="full"&&kind==="weld") {
+        const forward=n.clone().negate(),side=new THREE.Vector3(1,0,0);side.addScaledVector(forward,-side.dot(forward)).normalize();
+        const cross=new THREE.Vector3().crossVectors(side,forward).normalize();
+        const world=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(cross,side,forward));
+        gun.quaternion.copy(a.j6.getWorldQuaternion(new THREE.Quaternion()).invert()).multiply(world);
+      }
       moving.position.y=cycle.beat.action==="Squeeze and weld"?.012:.075;
       gun.updateWorldMatrix(true,true);
     };
     const capsules=():Capsule[]=>{
       const pts=[a.joints[1],a.joints[2],a.joints[4],a.j6].map(j=>j.getWorldPosition(new THREE.Vector3()).toArray() as V3);
       const local=(x:number,y:number,z:number)=>gun.localToWorld(new THREE.Vector3(x,y,z)).toArray() as V3;
+      const links:Capsule[]=[{owner:name,name:"upper arm",a:pts[0],b:pts[1],r:.14*scale},{owner:name,name:"forearm",a:pts[1],b:pts[2],r:.10*scale},{owner:name,name:"wrist",a:pts[2],b:pts[3],r:.07*scale}];
+      if(kind!=="weld") return [...links,...(kind==="handler"?[{owner:name,name:"vacuum stem",a:local(0,0,0),b:local(0,0,.6),r:.04}]:[]),{owner:name,name:kind==="handler"?"vacuum bar":"gripper",a:local(kind==="handler"?-.14:0,0,kind==="handler"?.6:.26),b:local(kind==="handler"?.14:0,0,kind==="handler"?.68:.36),r:kind==="handler"?.04:.03},...(kind==="cobot"?[{owner:name,name:"wrist camera",a:local(.07,.06,.13),b:local(.07,.06,.2),r:.045}]:[])];
       return [{owner:name,name:"upper arm",a:pts[0],b:pts[1],r:.14*scale},{owner:name,name:"forearm",a:pts[1],b:pts[2],r:.10*scale},{owner:name,name:"wrist",a:pts[2],b:pts[3],r:.07*scale},
         {owner:name,name:"gun body",a:local(0,0,0),b:local(0,0,.22),r:.08},{owner:name,name:"C-frame",a:local(0,0,.2),b:local(0,.29,.2),r:.03},{owner:name,name:"C-frame",a:local(0,.29,.2),b:local(0,.29,.36),r:.03},{owner:name,name:"C-frame",a:local(0,.29,.36),b:local(0,.015,.36),r:.025},{owner:name,name:"electrode",a:local(0,0,.3),b:local(0,0,.4),r:.012}];
     };
     return {a,gun,pose,capsules};
   };
+  if(cycle.level==="full") {
+    turntable.visible=false;operator.visible=false;carryBody.visible=false;carryPart.visible=false;
+    // Full station has no turntable or operator furniture: remove these load-side fixtures from view.
+    staticGroup.children.forEach(o=>{const b=new THREE.Box3().setFromObject(o);if(b.max.z>1.1 || b.max.x< -1.5 || (b.max.y<.4&&b.min.x>-.5))o.visible=false;});
+    const fullStatic=new THREE.Group();group.add(fullStatic);
+    const inverted:THREE.Group[]=[];
+    box(fullStatic,[.85,.05,.65],[-1.55,.5,.9],M.frame);
+    for(let i=0;i<4;i++){const b=body(fullStatic);b.rotation.x=Math.PI;b.position.set(-1.55,.72+i*.045,.9);inverted.push(b);}
+    box(fullStatic,[.8,.14,1.8],[-.65,.65,1.75],M.frame);
+    for(let i=0;i<14;i++){const r=cylinder(fullStatic,.035,.74,[-.65,.75,1+i*.11],M.steel);r.rotation.z=Math.PI/2;}
+    const pocketTypes=[...new Set(cycle.parts.map(p=>p.type))];
+    const pockets=new Map<string,THREE.Vector3>();
+    pocketTypes.forEach((type,i)=>{const x=1.1+(i%3)*.22,z=.6+Math.floor(i/3)*.23;box(fullStatic,[.2,.03,.19],[x,.72,z],M.frame);box(fullStatic,[.16,.006,.15],[x,.74,z],M.dark);pockets.set(type,new THREE.Vector3(x,.77,z));const p=cycle.parts.find(p=>p.type===type);if(p){const m=child(fullStatic,p);m.position.set(x,.78,z);m.rotation.x=Math.PI/2;m.scale.setScalar(Math.min(1,.15/p.size[0]));}});
+    const welder=arm([0,0,-1.8],1.2,"Welder"),handler=arm([-1.5,0,.35],1.15,"Handler","handler"),cobot=arm([1.65,.15,-.1],.9,"Cobot","cobot");
+    const b=body(group),children=cycle.parts.map(p=>child(b,p));
+    const riser=cylinder(group,.014,1,[0,0,0],M.steel);
+    const vacuumFoot=new THREE.Group();group.add(vacuumFoot);
+    box(vacuumFoot,[.18,.02,.12],[0,-.025,0],M.frame);
+    for(const x of [-.065,.065])for(const z of [-.04,.04])cylinder(vacuumFoot,.022,.022,[x,-.012,z],M.dark);
+    const picked=new THREE.Group();cobot.gun.add(picked);box(picked,[.06,.025,.025],[0,0,.36],M.machine);
+    const marker=new THREE.Mesh(new THREE.SphereGeometry(.018,10,6),M.amber);geometries.add(marker.geometry);group.add(marker);
+    let rotation=new THREE.Quaternion(),fromRotation=rotation.clone(),rotationKey="";
+    const bodyCentre=new THREE.Vector3(0,1.2,0);
+    const homeW=new THREE.Vector3(0,1.45,-1.35),homeC=new THREE.Vector3(1.25,1.4,.2);
+    function renderFull(){
+      const beat=cycle.beat,k=cycle.progress,key=`${cycle.cycles}:${cycle.stepIndex}`,p=beat.part;
+      const presenting=beat.action.startsWith("Roll")||beat.action.startsWith("Present outside");
+      if(p&&presenting){
+        if(rotationKey!==key){fromRotation.copy(rotation);rotationKey=key;}
+        const yaw=p.wall==="left"?-Math.PI/2:p.wall==="right"?Math.PI/2:p.wall==="front"?Math.PI:0;
+        const next=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),p.inside?-Math.PI/4:Math.PI/2).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw));
+        rotation.slerpQuaternions(fromRotation,next,smooth(k));
+      }
+      if(beat.action==="Pick inverted body with bottom vacuum") {bodyCentre.set(-1.55,.84,.9);rotation.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI);}
+      else if(beat.action==="Lift and hold body"){bodyCentre.lerpVectors(new THREE.Vector3(-1.55,.84,.9),new THREE.Vector3(0,1.2,0),smooth(k));rotation.slerpQuaternions(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI),new THREE.Quaternion(),smooth(k));}
+      else if(beat.action==="Unload onto outfeed conveyor"){bodyCentre.lerpVectors(new THREE.Vector3(0,1.2,0),new THREE.Vector3(-.65,.76,1.25),smooth(k));rotation.slerp(new THREE.Quaternion(),Math.min(1,k*.08));}
+      b.position.copy(bodyCentre);b.quaternion.copy(rotation);b.visible=beat.action!=="Release vacuum and return";
+      const up=new THREE.Vector3(0,1,0).applyQuaternion(rotation);
+      handler.pose(bodyCentre.clone().add(new THREE.Vector3(0,-.24,0)),new THREE.Vector3(-1,0,0),1,key);
+      const beamEnd=handler.gun.localToWorld(new THREE.Vector3(0,0,.7)),footPoint=bodyCentre.clone().addScaledVector(up,-.035);
+      const riserDirection=footPoint.clone().sub(beamEnd);
+      riser.position.copy(beamEnd).lerp(footPoint,.5);riser.scale.y=riserDirection.length();riser.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),riserDirection.normalize());
+      vacuumFoot.position.copy(bodyCentre);vacuumFoot.quaternion.copy(rotation);
+      vacuumFoot.visible=beat.action!=="Release vacuum and return";riser.visible=vacuumFoot.visible;
+      group.updateWorldMatrix(true,true);
+      // Body bottom and vacuum gripper share the same target; orientation/presentation belongs to the held body.
+      const partIndex=p?cycle.parts.indexOf(p):-1;
+      const placed=beat.action==="Release and leave shared zone"||/Outside approach|Squeeze|Retract|Welder return home/.test(beat.action);
+      children.forEach((c,i)=>c.visible=i<partIndex||(i===partIndex&&placed)||beat.action.startsWith("Unload"));
+      const partPoint=p?b.localToWorld(v(p.at)):bodyCentre.clone();
+      const out=p?normal(p).transformDirection(b.matrixWorld):new THREE.Vector3(0,0,-1);
+      let cTarget=homeC.clone(),cNormal=new THREE.Vector3(0,1,0);
+      const pocket=p?pockets.get(p.type):undefined;
+      if(/Vision|Pick from/.test(beat.action)&&pocket){cTarget.copy(pocket).add(new THREE.Vector3(0,beat.action==="Vision locate"?.22:0,0));}
+      if(beat.action==="Place self-locating part"){cTarget.copy(partPoint).addScaledVector(out,p?.inside?-.016:.012);cNormal.copy(p?.inside?out.clone().negate():out);}
+      cobot.pose(cTarget,cNormal,k,key);
+      picked.visible=beat.action==="Place self-locating part"||(beat.action==="Pick from kit tray"&&k>.8);
+      const weldActive=/Outside approach|Squeeze|Retract/.test(beat.action);
+      const wTarget=homeW.clone();
+      if(weldActive){wTarget.copy(partPoint);if(p)wTarget.add(new THREE.Vector3((Number(beat.spot??0)-(p.spots-1)/2)*Math.min(.025,p.size[0]/p.spots),0,0).transformDirection(b.matrixWorld).multiplyScalar(.015));wTarget.addScaledVector(out,beat.action==="Squeeze and weld"?.006:.14);}
+      welder.pose(wTarget,weldActive?out:new THREE.Vector3(0,0,-1),k,key);
+      marker.visible=beat.action==="Squeeze and weld";marker.position.copy(wTarget);
+      inverted[3].visible=beat.action==="Pick inverted body with bottom vacuum"&&k<.8;
+      cycle.observe([...welder.capsules(),...handler.capsules(),...cobot.capsules(),{owner:"Handler",name:"vacuum riser",a:beamEnd.toArray() as V3,b:footPoint.toArray() as V3,r:.014},{owner:"Handler",name:"bottom vacuum foot",a:vacuumFoot.localToWorld(new THREE.Vector3(-.09,-.025,0)).toArray() as V3,b:vacuumFoot.localToWorld(new THREE.Vector3(.09,-.025,0)).toArray() as V3,r:.04}]);
+    }
+    ctx.bakeStatic(fullStatic);ctx.bakeStatic(staticGroup);
+    function step(dt:number){let t=dt;while(t>1e-8){const d=Math.min(t,1/60);cycle.step(d);renderFull();t-=d;}}
+    renderFull();
+    return {step,snapshot:()=>cycle.snapshot(),dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)geometries.add(o.geometry);});geometries.forEach(g=>g.dispose());}};
+  }
   const welder=arm([0,0,-2.25],1.12,"Welder");
-  const wallYaw=(p?:WeldPart)=>p?.wall==="left"?Math.PI/2:p?.wall==="right"?-Math.PI/2:p?.wall==="front"?Math.PI:0;
+  const wallYaw=(p?:WeldPart)=>p?.wall==="left"?-Math.PI/2:p?.wall==="right"?Math.PI/2:p?.wall==="front"?Math.PI:0;
   let previousYaw=0,yaw=0,yawKey="";
   function render(){
     const beat=cycle.beat,load=cycle.loadState,k=cycle.progress;

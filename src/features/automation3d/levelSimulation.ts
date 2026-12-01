@@ -37,6 +37,18 @@ function semiBeats(parts: WeldPart[]): Beat[] {
   beats.push({action:"Home and dress tips",duration:2,busy:["Welder"]});
   return beats;
 }
+export function fullBeats(parts: WeldPart[]): Beat[] {
+  const beats:Beat[]=[{action:"Pick inverted body with bottom vacuum",duration:2.5,busy:["Handler"]},{action:"Lift and hold body",duration:2,busy:["Handler"]}];
+  for(const part of parts){
+    beats.push({action:part.inside?"Roll inside face up 45°":"Present outside face level up",duration:1.2,part,busy:["Handler"]},
+      {action:"Vision locate",duration:.6,part,busy:["Handler","Cobot"]},{action:"Pick from kit tray",duration:1.1,part,busy:["Handler","Cobot"]},
+      {action:"Place self-locating part",duration:1.4,part,busy:["Handler","Cobot"]},{action:"Release and leave shared zone",duration:1.2,part,busy:["Handler","Cobot"]});
+    for(let spot=0;spot<part.spots;spot++)beats.push({action:"Outside approach",duration:.3,part,spot,busy:["Handler","Welder"]},{action:"Squeeze and weld",duration:.45,part,spot,busy:["Handler","Welder"]},{action:"Retract gun",duration:.25,part,spot,busy:["Handler","Welder"]});
+    beats.push({action:"Welder return home",duration:1,part,busy:["Handler","Welder"]});
+  }
+  beats.push({action:"Unload onto outfeed conveyor",duration:2.5,busy:["Handler"]},{action:"Release vacuum and return",duration:1.5,busy:["Handler"]});
+  return beats;
+}
 export function operatorBeats(parts: WeldPart[]): Beat[] {
   return [{action:"Unload finished box",duration:2,busy:[]},{action:"Fetch body from stack",duration:2,busy:[]},{action:"Seat body on locating pins",duration:1.5,busy:[]},{action:"Close four toggle clamps",duration:1,busy:[]},...parts.map(part=>({action:`Load ${part.name}`,duration:1.2,part,busy:[]})),{action:"Two-hand station ready",duration:0.8,busy:[]},{action:"Operator clear",duration:0.7,busy:[]}];
 }
@@ -48,7 +60,7 @@ export class LevelCycle {
   busy: Record<string,number>={}; tightest:number|null=null; liveGap:number|null=null; pair=""; clashes=0; inClash=false;
   last:LevelMeasurement|null=null; paused=false; station=0; indexProgress=0;
   constructor(readonly level: AutomationLevel, readonly variant: WeldVariant) {
-    this.parts=weldRecipe(variant); this.beats=semiBeats(this.parts); this.load=operatorBeats(this.parts);
+    this.parts=weldRecipe(variant); this.beats=level==="full"?fullBeats(this.parts):semiBeats(this.parts); this.load=operatorBeats(this.parts);
   }
   get beat(){return this.beats[this.stepIndex];}
   get progress(){return clamp(this.beatTime/this.beat.duration);}
@@ -66,7 +78,8 @@ export class LevelCycle {
         if(beat.action==="Squeeze and weld")this.spots++;
         this.beatTime=0;this.stepIndex++;
         if(this.stepIndex===this.beats.length){
-          if(beat.action!=="Index turntable 180°") {
+          if(this.level==="full") this.finish();
+          else if(beat.action!=="Index turntable 180°") {
             const wait=Math.max(0,this.loadDuration-this.elapsed);
             if(wait>0)this.beats.push({action:"Wait for station ready",duration:wait,busy:[]});
             this.beats.push({action:"Index turntable 180°",duration:3,busy:[]});
@@ -82,5 +95,5 @@ export class LevelCycle {
     const i=this.beats.findIndex(b=>b.action==="Wait for station ready"||b.action==="Index turntable 180°");if(i>=0)this.beats.splice(i);
   }
   observe(capsules:Capsule[]){const c=capsuleClearance(capsules);this.liveGap=c.gap;if(c.gap!==null&&(this.tightest===null||c.gap<this.tightest)){this.tightest=c.gap;this.pair=c.pair;}const clash=c.gap!==null&&c.gap<0;if(clash&&!this.inClash)this.clashes++;this.inClash=clash;}
-  snapshot(){return {level:this.level,variant:this.variant,time:this.time,elapsed:this.elapsed,cycles:this.cycles,spots:this.spots,beat:this.beat.action,part:this.beat.part?.name,progress:this.progress,load:this.loadState.beat.action,stationReady:this.loadState.ready,liveGap:this.liveGap,tightest:this.tightest,clashes:this.clashes,pair:this.pair,last:this.last};}
+  snapshot(){return {level:this.level,variant:this.variant,time:this.time,elapsed:this.elapsed,cycles:this.cycles,spots:this.spots,beat:this.beat.action,part:this.beat.part?.name,progress:this.progress,load:this.level==="semi"?this.loadState.beat.action:"No operator in cell",zoneOwner:/Vision|Pick from|Place self|Release and leave/.test(this.beat.action)?"Cobot":/Outside approach|Squeeze|Retract/.test(this.beat.action)?"Welder":"None",stationReady:this.loadState.ready,liveGap:this.liveGap,tightest:this.tightest,clashes:this.clashes,pair:this.pair,last:this.last};}
 }

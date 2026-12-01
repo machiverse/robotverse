@@ -35,5 +35,6 @@ export function semiWeldOrder(parts: WeldPart[]) {
   return [...parts.filter(p => p.type === "clip"), ...walls.flatMap(wall => parts.filter(p => p.wall === wall && p.type !== "clip"))];
 }
 export const LEVEL_STARTERS = [
+  { id: "multi-part-weld-full", level: "full" as const, name: "Multi-part weld · Full", what: "Handler + vision placing + outside spot welding" },
   { id: "multi-part-weld-semi", level: "semi" as const, name: "Multi-part weld · Semi", what: "Operator loading + indexed spot welding" },
 ] as const;
