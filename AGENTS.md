@@ -8,3 +8,9 @@
 - Studio media and solution analysis use the shared server-only Claude adapter with verified user sessions; keep secrets out of the client and retain ordered evidence-bearing stations so the report and scene describe the same process.
 - The shared Claude adapter forwards ANTHROPIC_WORKSPACE_ID when configured and classifies provider errors without exposing raw messages, because organization-scoped keys require explicit workspace selection.
 - Uploaded Studio evidence initializes and synchronizes scene workpieces and ordered stations; keep it authoritative over later text-only refinements so identical job names cannot leave a stale item or machine visible.
+- Automation-level planning is an additive browser-only adapter over existing skills; all design claims carry provenance and metrics stay unmeasured until actual level-specific cycles run, preventing estimated throughput or unvalidated clearance from appearing as measured results.
+
+- Level-specific weld starters use an optional native-simulator extension with the existing baked arm factory; pure recipe/clock rules remain outside Three.js so legacy plans and starters stay unchanged.
+- In development, `[data-level-stage].__levelSimulation` exposes snapshot(), sim(seconds) and pause(); fixed stepping runs the same poses and clearance observations as live frames, and `[data-scene-ready]` signals the first rendered frame.
+- Completed level results are browser-local, keyed by level and reference recipe variant; comparison must label them as reference-cell simulation results, never as measurements of arbitrary briefs.
+- Data-driven level scenes (levelJobSpec → JobLevelCycle → createJobLevelScene) are additive beside the reference-box starters; results are keyed by brief hash and labelled as simulated from the description, so no job silently reuses another job's numbers.

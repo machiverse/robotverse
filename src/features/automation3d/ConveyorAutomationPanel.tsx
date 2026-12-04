@@ -499,6 +499,8 @@ export function AutomationProposalDialog(props: { text: string | null; onOpenCha
   const [ok, setOk] = useState<boolean[]>([]);
   useEffect(() => setOk(p ? p.confirm.map(() => false) : []), [p]);
   const all = ok.every(Boolean);
+  // "line" keeps the existing build; full/semi open the level scene for the same words.
+  const [mode, setMode] = useState<"line" | "full" | "semi">("line");
   return (
     <Dialog open={!!props.text} onOpenChange={props.onOpenChange}>
       <DialogContent className="max-w-3xl">
@@ -594,11 +596,19 @@ export function AutomationProposalDialog(props: { text: string | null; onOpenCha
             ))}
           </fieldset>
         )}
+        {p && (
+          <div role="group" aria-label="Automation level to simulate" className="flex flex-wrap items-center gap-1 text-xs">
+            <span className="mr-1 text-muted-foreground">Simulate as:</span>
+            {([["line", "Line as described"], ["full", "Full automation"], ["semi", "Semi automation"]] as const).map(([m, label]) => (
+              <Button key={m} size="sm" variant={mode === m ? "default" : "outline"} aria-pressed={mode === m} onClick={() => setMode(m)}>{label}</Button>
+            ))}
+          </div>
+        )}
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" onClick={() => props.onOpenChange(false)}>
             Change the description
           </Button>
-          <Button disabled={!p || !all || !props.ready} onClick={() => p && props.onBuild(p)} title={!props.ready ? "Loading the robot catalogue…" : !all ? "Confirm the assumptions first" : undefined}>
+          <Button disabled={!p || !all || (mode === "line" && !props.ready)} onClick={() => { if (!p || !props.text) return; if (mode === "line") props.onBuild(p); else { props.onOpenChange(false); window.location.hash = `describe=${encodeURIComponent(props.text.trim())}&level=${mode}`; } }} title={!props.ready ? "Loading the robot catalogue…" : !all ? "Confirm the assumptions first" : undefined}>
             <Play className="mr-1 h-3.5 w-3.5" /> Build and simulate
           </Button>
         </DialogFooter>

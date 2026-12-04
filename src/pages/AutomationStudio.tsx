@@ -48,13 +48,14 @@ import { processToText, PRESETS } from "@/features/automation3d/robotSim.js";
 import AiSolutionPanel from "@/features/automation3d/AiSolutionPanel";
 import { requestSolution, solutionProcesses, type AiSolution } from "@/features/automation3d/aiSolution";
 import { engineSolution } from "@/features/automation3d/solutionEngine";
-import { sceneProcessesFromSolution, sceneProcessesFromMedia } from "@/features/automation3d/machineScene";
+import { sceneProcessesFromSolution, sceneProcessesFromMedia, mediaSceneInput } from "@/features/automation3d/machineScene";
 import BriefAssistant from "@/features/automation3d/BriefAssistant";
 import EquipmentPicker from "@/features/automation3d/EquipmentPicker";
 import { proposalHtml, proposalSummary } from "@/features/automation3d/studioProposal";
 import LeadDialog from "@/components/leads/LeadDialog";
 import QuickPlan from "@/features/automation3d/QuickPlan";
 import AutomationDesign from "@/features/automation3d/AutomationDesign";
+import AutomationLevelComparison from "@/features/automation3d/AutomationLevelComparison";
 import { planConveyorAutomation, proposeAutomation } from "@/features/automation3d/conveyorAutomation";
 import { BevelBox, ConsoleButton, ConsoleLink } from "@/components/console/ConsoleUI";
 import { Eyebrow, KitButton, Readouts } from "@/features/automation3d/StudioKit";
@@ -698,6 +699,7 @@ function AutomationStudioAI() {
                     />
                   )}
                   {description.trim().length >= 8 && <AutomationDesign text={description} onAsk={askInBrief} />}
+                  {description.trim().length >= 8 && <AutomationLevelComparison brief={media && media.text === description ? [mediaSceneInput(media.result).brief, ...(media.result.stations ?? []).map((st) => `${st.name}: ${st.what}`)].filter(Boolean).join(". ") : description} onAsk={askInBrief} />}
                   {(sol?.stations.length ?? 0) > 0 && <EquipmentPicker key={description.trim()} stations={sol!.stations} briefKey={description.trim()} />}
 
                   {/* Each station today and with a robot. */}

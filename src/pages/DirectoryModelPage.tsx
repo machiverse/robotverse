@@ -11,6 +11,7 @@ import { type CatalogItem, type CatalogKind } from "@/components/directory/direc
 import { DIRECTORY_FILE, DIRECTORY_TYPES, directoryItemSeo, directorySlug, type DirectoryType } from "@/lib/seo/seoText";
 import { encodeLine } from "@/features/automation3d/builderExtras";
 import DirectoryLeadButton from "@/components/directory/DirectoryLeadButton";
+import Robot3DView from "@/components/directory/Robot3DView";
 
 const cache: Partial<Record<CatalogKind, Promise<CatalogItem[]>>> = {};
 const load = (kind: CatalogKind) =>
@@ -142,8 +143,16 @@ export default function DirectoryModelPage() {
               <DirectoryLeadButton lead="sell" catalog={kind} item={item} variant="outline" size="sm" />
             </div>
           </div>
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted/40">
-            <ItemImage kind={kind} item={item} large />
+          <div className="space-y-4">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted/40">
+              <ItemImage kind={kind} item={item} large />
+            </div>
+            {t === "robot" && (
+              <section aria-labelledby="view3d" className="rounded-2xl border border-border p-3">
+                <h2 id="view3d" className="mb-2 text-sm font-semibold">{item.m} 3D view</h2>
+                <Robot3DView item={item} className="aspect-square" />
+              </section>
+            )}
           </div>
         </div>
 

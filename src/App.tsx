@@ -79,6 +79,7 @@ const TrainingPosterPage = lazy(() => import("./pages/TrainingPosterPage"));
 const DirectoryPhotosAdmin = lazy(() => import("./pages/DirectoryPhotosAdmin"));
 const RobotNews = lazy(() => import("./pages/RobotNews"));
 const YeemakProject = lazy(() => import("./pages/YeemakProject"));
+const ParasakthiProject = lazy(() => import("./pages/ParasakthiProject"));
 import Terms from "./pages/Terms";
 import SellerGuide from "./pages/SellerGuide";
 import BuyerGuide from "./pages/BuyerGuide";
@@ -163,6 +164,8 @@ const RedirectWithId = ({ base }: { base: string }) => {
 const App = () => (
   window.location.pathname.replace(/\/$/, "") === "/projects/yeemak" ? (
     <Suspense fallback={<AppLoadingFallback />}><YeemakProject /></Suspense>
+  ) : window.location.pathname.replace(/\/$/, "") === "/projects/parasakthienterprises" ? (
+    <Suspense fallback={<AppLoadingFallback />}><ParasakthiProject /></Suspense>
   ) : (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -182,6 +185,7 @@ const App = () => (
               <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/projects/yeemak" element={<Suspense fallback={null}><YeemakProject /></Suspense>} />
+              <Route path="/projects/parasakthienterprises" element={<Suspense fallback={null}><ParasakthiProject /></Suspense>} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/account-status" element={<AccountStatus />} />

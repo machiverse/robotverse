@@ -1,5 +1,14 @@
 # Phone and tablet fit
 
+# Full versus semi automation — staged delivery
+- [x] Add browser-only level knowledge with marked roles, holding rules, stations, interlocks, explicit dependencies and recipes; preserve existing planner outputs.
+- [x] Add guest/signed-in comparison after the existing design and the playbook rules section; keep measurements empty and new simulation buttons pending.
+- [x] Validate new module and existing regressions (product-evidence assertions via temporary bun:test copy because vitest is absent), preview guest comparison/question flow and playbook at 1280/390px with no errors/overflow, and document delivery limits; signed-in mounting not session-tested.
+- [x] Current request, item 1: add semi turntable/positioners/operator/parallel welding and ready starter; commit separately.
+- [x] Current request, item 2: add full handler/vision/process shared-zone simulation and ready starter; commit separately.
+- [x] Current request, item 3: exact A/B recipes, stage switches, comparison links and measured-result feedback; commit separately.
+- [ ] Current request, item 4: run both levels/variants at desktop and phone widths, fix observed clashes and document measurements/limits.
+
 # Yeemak project page
 - [x] Add the supplied standalone welding document at /projects/yeemak without modifying the Studio or backend.
 - [x] Verify live animation, pause/resume, restart, cameras and component/sequence panels at desktop and phone widths without page errors or horizontal page overflow.
@@ -74,3 +83,10 @@
 - [x] Add stats, adaptive resolution, offscreen/paused rendering, recovery states, and label controls.
 - [x] Add contact decals, restrained materials and gliding camera views.
 - [x] Run memory/draw-call/lifecycle regressions and final phone/tablet checks: standard one/four benchmarks are 217/591 draw calls with stable geometry/texture counts after 15 rebuilds; size change rebuilds once, context recovery works, and a populated Builder renders.
+
+# Level scenes for any job
+- [x] Data-driven level scene spec, cycle and 3D scene for 13 job families with tests.
+- [x] Comparison card, uploaded analysis and Cell Builder Full/Semi choice open level scenes; results flow back.
+- [x] Vague briefs ask questions instead of opening an unrelated cell.
+- [x] Preview cycles of seven briefs at both levels and widths, zero clashes after two fixes; reference variant B measured.
+- [ ] Compare stated rates (e.g. 10/min) against measured cycle; use detailed item meshes; press ram animation.

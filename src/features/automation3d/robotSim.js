@@ -359,7 +359,7 @@ export function planSignature(plan) {
   return JSON.stringify(cs.map((c) => [c.title || "", (c.steps || []).map((s) => `${s.action}@${s.station}`), c.stations || [], c.motion ? c.motion.type : ""]));
 }
 
-export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, quality: wantQuality, container, onUpdate, onStatus, onPerformance, onLayout }) {
+export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, quality: wantQuality, container, onUpdate, onStatus, onPerformance, onLayout, extension: extensionFactory }) {
   const LIGHT_K = Number(THREE.REVISION) >= 155 ? Math.PI : 1;
   // The product this line handles: its size drives grips, slots and stations.
   const PART = { ...PART0 };
@@ -397,6 +397,7 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
   scene.background = new THREE.Color(0x2a2f35);
   // A little haze in the hall air, so distant racks and walls fall back.
   scene.fog = new THREE.Fog(0x2a2f35, 20, 60);
+  let extension = null;
   let envTexture = null;
   if (RoomEnvironment) {
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -4391,6 +4392,8 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
       title,
       steps,
       stations,
+      // Additive native-arm factory for browser-only level scenes.
+      buildLevelArm: buildArm,
       /** Each station of the cell with its name, for the layout check. */
       layoutParts() {
         return groups
@@ -4763,6 +4766,7 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
 
   /* Plan / line construction */
   function disposeLine() {
+    extension?.dispose(); extension = null;
     clearEquipment();
     clearFence();
     clearOverlay();
@@ -4847,6 +4851,16 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
         [PART.w, PART.h, PART.d] = [w, h, d];
       }
       if (auto.product.kg > 0) kit.info = { ...kit.info, kg: Number(auto.product.kg) };
+    }
+    if (extensionFactory) {
+      const template = createCell(-1, 0, [], "", {}, { stations: [] });
+      const buildArm = template.buildLevelArm;
+      template.dispose();
+      extension = extensionFactory({ scene, materials: M, buildArm, bakeStatic });
+      cellStart = []; cellEnd = [];
+      fitShadow();
+      yield;
+      return;
     }
     // Every tool the line uses: the gripper for the product, and the process tools its steps need.
     const tools = new Set([TOOL_LOOK_NAMES[kit.info.look] || kit.info.look]);
@@ -6009,6 +6023,7 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
     // A long line framed from high up: look in through the open roof, not at its deck.
     const roofOn = camera.position.y < 6;
     if (roofParts[0] && roofParts[0].visible !== roofOn) roofParts.forEach((m) => (m.visible = roofOn));
+    if (playing && extension) extension.step(dt * speed);
     if (playing && cells.some((c) => c.steps.length)) {
       dt *= speed;
       advance(dt);
@@ -6119,6 +6134,13 @@ export function createSimulation({ THREE, OrbitControls, RoomEnvironment, post, 
   raf = requestAnimationFrame(frame);
 
   const api = {
+    levelState() { return extension?.snapshot() ?? null; },
+    stepLevel(seconds) {
+      flushPending(true);
+      if (!extension) return;
+      extension.step(Math.max(0, Math.min(seconds, 3600)));
+      invalidated = true; draw(0);
+    },
     setSteps(newSteps) {
       pendingPlan = { cells: [{ steps: newSteps || [] }] }; pendingModels=[];
       planChanged();
